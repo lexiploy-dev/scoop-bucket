@@ -1,0 +1,38 @@
+name: Update
+
+# Picks up new releases of lexiploy-dev/cli: no secrets, the workflow token writes only to this repository.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Update to the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo lexiploy-dev/cli --json tagName --jq .tagName 2>/dev/null || true)
+          [ -n "$tag" ] || { echo "No release yet"; exit 0; }
+          version=${tag#v}
+          echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "Unexpected tag $tag"; exit 1; }
+          if grep -qF "\"version\": \"$version\"" bucket/lexiploy.json 2>/dev/null; then echo "Already at $version"; exit 0; fi
+          gh release download "$tag" --repo lexiploy-dev/cli --pattern SHA256SUMS --dir "$RUNNER_TEMP"
+          curl -sSfL -o "$RUNNER_TEMP/package-managers.sh" "https://raw.githubusercontent.com/lexiploy-dev/cli/$tag/scripts/package-managers.sh"
+          mkdir -p bucket
+          sh "$RUNNER_TEMP/package-managers.sh" "$version" "$RUNNER_TEMP/SHA256SUMS" "$RUNNER_TEMP/lexiploy.rb" bucket/lexiploy.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bucket/lexiploy.json
+          git commit -m "lexiploy $version"
+          git push
