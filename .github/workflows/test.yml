@@ -1,0 +1,23 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: windows-latest
+    steps:
+      - name: Install from the bucket
+        shell: pwsh
+        run: |
+          iex "& {$(irm https://get.scoop.sh)} -RunAsAdmin"
+          $env:Path = "$env:USERPROFILE\scoop\shims;$env:Path"
+          scoop bucket add lexiploy https://github.com/lexiploy-dev/scoop-bucket
+          scoop install lexiploy/lexiploy
+          lexiploy --version
+          if ($LASTEXITCODE -ne 0) { exit 1 }
