@@ -1,0 +1,26 @@
+{
+  "version": "0.4.0",
+  "description": "Push, publish and pull i18next translations with Lexiploy",
+  "homepage": "https://lexiploy.com",
+  "license": "MIT",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/lexiploy-dev/cli/releases/download/v0.4.0/lexiploy-x86_64-pc-windows-msvc.zip",
+      "hash": "6554049f1c13f3d78d33a7cdb2233490cd3125921cfc4c1d79560f1e7fa3e04c"
+    }
+  },
+  "bin": "lexiploy.exe",
+  "checkver": {
+    "github": "https://github.com/lexiploy-dev/cli"
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "https://github.com/lexiploy-dev/cli/releases/download/v$version/lexiploy-x86_64-pc-windows-msvc.zip"
+      }
+    },
+    "hash": {
+      "url": "$url.sha256"
+    }
+  }
+}
